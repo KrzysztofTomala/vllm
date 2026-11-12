@@ -557,6 +557,7 @@ These models primarily accept the [`LLM.generate`](./generative_models.md#llmgen
 
 | Architecture | Models | Inputs | Example HF Models | [LoRA](../features/lora.md) | [PP](../serving/parallelism_scaling.md) |
 | ------------ | ------ | ------ | ----------------- | -------------------- | ------------------------- |
+| `Alpamayo2Edge` | Alpamayo 2 Edge (reasoning model) | T + I<sup>E+</sup> | `nvidia/Alpamayo2-Edge` | | ✅︎ |
 | `Alpamayo2Super` | Alpamayo 2 Super (reasoning model) | T + I<sup>E+</sup> | `nvidia/Alpamayo2-Super` | | ✅︎ |
 | `AudioFlamingo3ForConditionalGeneration` | AudioFlamingo3 | T + A | `nvidia/audio-flamingo-3-hf`, `nvidia/music-flamingo-hf` | ✅︎ | ✅︎ |
 | `BagelForConditionalGeneration` | BAGEL | T + I<sup>+</sup> | `ByteDance-Seed/BAGEL-7B-MoT` | ✅︎ | ✅︎ |
@@ -717,6 +718,18 @@ Some models are supported only via the [Transformers modeling backend](#transfor
 <sup>+</sup> Multiple items can be inputted per text prompt for this modality.
 <sup>*</sup> Only specific variants of the model support this modality (see notes below).</br>
 <sup>Q</sup> `Qwen*-VL` officially uses `qwen_vl_utils` for image preprocessing, while vLLM uses `transformers`' `video_processing_qwen*`, which leads to slightly different results compared to the official Hugging Face repository examples.
+
+!!! note
+    `Alpamayo2Edge` serves the Cosmos3-Edge reasoning model of `nvidia/Alpamayo2-Edge` for
+    visual question answering. The trajectory expert is not loaded, so trajectories are
+    not produced. Prompts follow the reference implementation
+    ([NVlabs/alpamayo2-edge](https://github.com/NVlabs/alpamayo2-edge)): each camera frame
+    is preceded by its camera name and relative capture time (for example `<t=-0.1s>`), and
+    the chat template is applied with `enable_thinking=False`; a visual question drops the
+    trailing `<think></think>`. Images are resized to the checkpoint's 163,840 to 196,608
+    pixel budget, as the reference does for every camera of a visual question. The
+    reference also stops an answer at `<|traj_future_start|>`; pass its id in
+    `stop_token_ids` to do the same.
 
 !!! note
     `Alpamayo2Super` serves the reasoning model of `nvidia/Alpamayo2-Super`: visual
